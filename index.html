@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="uIC 成本">
+<meta name="theme-color" content="#0f766e">
+<title>uIC 晶圆产出与成本 · 手机版</title>
+<style>
+:root{
+  --bg:#f2f4f7; --panel:#ffffff; --ink:#0d1218; --muted:#61707e;
+  --line:#e2e7ee; --line-2:#eef1f5; --accent:#0f766e; --accent-ink:#0b5a54;
+  --accent-soft:#e8f5f3; --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 26px -18px rgba(16,24,40,.35);
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,sans-serif;
+}
+html[data-theme="dark"]{
+  --bg:#080c11; --panel:#111823; --ink:#e9eef5; --muted:#8b9aab;
+  --line:#1e2836; --line-2:#17202c; --accent:#2dd4bf; --accent-ink:#5eead4;
+  --accent-soft:#0e2a29; --shadow:0 1px 2px rgba(0,0,0,.45),0 14px 30px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+/* ---------- sticky header ---------- */
+.head{position:sticky;top:0;z-index:30;background:var(--bg);padding-top:env(safe-area-inset-top);
+  border-bottom:1px solid var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px 7px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{width:31px;height:31px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(150deg,#12776f,#073b38);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+h1{font-size:14.5px;margin:0;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt p{margin:0;font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.acts{display:flex;gap:6px;flex:none}
+.ico{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;height:32px;padding:0 10px;font:inherit;font-size:12px}
+.ico:active{background:var(--accent-soft)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 11px 8px}
+.tabs button{height:33px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+html[data-theme="dark"] .tabs button.on{color:var(--accent-ink)}
+main{padding:10px 11px 6px}
+.tab{position:absolute;left:-100vw;width:100%;visibility:hidden;top:0}
+.tab.on{position:static;left:auto;width:auto;visibility:visible}
+/* ---------- cards ---------- */
+.card,.acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.card{padding:12px}
+.acc{overflow:hidden}
+.acc>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 12px;font-size:13px;font-weight:600;
+  cursor:pointer;-webkit-user-select:none;user-select:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.7px solid var(--muted);
+  border-bottom:1.7px solid var(--muted);transform:rotate(45deg);transition:transform .18s}
+.acc[open]>summary::after{transform:rotate(-135deg)}
+.acc-in{padding:0 12px 13px}
+.acc-in #bumpCard{border:0;background:none;box-shadow:none;padding:0;margin:0;border-radius:0}
+.idx{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:6px;background:var(--accent-soft);
+  color:var(--accent-ink);font-size:11px;font-weight:650;flex:none}
+/* ---------- fields ---------- */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+.f{min-width:0;margin-bottom:9px}
+.row .f{margin-bottom:0}
+.f label{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--muted);margin-bottom:5px}
+.f label b{font-weight:600;color:var(--accent-ink)}
+.iw{position:relative;display:flex;align-items:center}
+input[type=number],select{width:100%;height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:10px;padding:0 12px;font-size:16px;font-family:var(--mono);-webkit-appearance:none;appearance:none}
+select{font-family:var(--sans);font-size:15px;padding-right:30px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2361707e' stroke-width='1.4' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 11px center}
+input[type=number]{padding-right:42px}
+.u{position:absolute;right:11px;font-size:11px;color:var(--muted);pointer-events:none;font-family:var(--mono)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--panel)}
+input[type=range]{width:100%;height:32px;border:0;background:transparent;accent-color:var(--accent)}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+::placeholder{color:var(--muted);opacity:.7}
+.ro{height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--line-2);color:var(--muted);font-size:15px;font-family:var(--mono)}
+.chk{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);margin:1px 0 9px}
+.chk input{width:19px;height:19px;accent-color:var(--accent);margin:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);border:1px solid var(--line);
+  border-radius:11px;padding:3px;margin:9px 0}
+.seg button{height:36px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--panel);color:var(--accent-ink);box-shadow:0 1px 2px rgba(16,24,40,.09)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 7px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:999px;
+  padding:7px 11px;font:inherit;font-size:12px;white-space:nowrap}
+.chip:active{background:var(--accent-soft);color:var(--accent-ink)}
+.hint{font-size:11.5px;color:var(--muted);margin:7px 0 0;line-height:1.5}
+/* ---------- wafer view ---------- */
+.stage-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+.stage-h h2{font-size:13px;margin:0;font-weight:600}
+.stage-h .meta{font-size:10.5px;color:var(--muted);font-family:var(--mono);text-align:right}
+.stage-h.stack{flex-direction:column;align-items:flex-start;gap:1px}
+.stage-h.stack .meta{text-align:left}
+.canvas-box{position:relative}
+#wafer{width:100%;height:auto;display:block}
+.legend-row{display:flex;align-items:center;gap:10px;margin-top:7px}
+.legend-row .legend{flex:1;min-width:0;margin-top:0}
+.thumb{display:flex;align-items:center;gap:6px;flex:none}
+.thumb canvas{width:40px;height:40px;border-radius:8px;display:block;border:1px solid var(--line)}
+.thumb span{font-size:8.5px;line-height:1.25;color:var(--muted);font-family:var(--mono);width:72px}
+.legend{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:6px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.grid-info{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line-2);
+  font-size:11px;color:var(--muted);font-family:var(--mono)}
+.grid-info b{color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 11px;box-shadow:var(--shadow)}
+.tile>span{display:block;font-size:11px;color:var(--muted)}
+.tile b{display:block;font-size:19px;font-weight:650;letter-spacing:-.02em;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.tile small{display:block;font-size:10.5px;color:var(--muted);line-height:1.35}
+.big{font-size:31px;font-weight:700;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums}
+.big small{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:5px;letter-spacing:0}
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+th{text-align:right;font-weight:500;color:var(--muted);font-size:10.5px;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 4px;border-bottom:1px solid var(--line-2);text-align:right;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .subdesc{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px;white-space:normal;line-height:1.3}
+tr.cur td{background:var(--accent-soft)}
+tr.tot td{font-weight:650;background:var(--line-2)}
+td.desc{color:var(--muted);font-size:10.5px}
+#ftbody td:nth-child(2),#tab-cost th:nth-child(2).hide2{display:none}
+.bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--line-2);margin:2px 0 9px}
+.bar i{display:block;height:100%}
+.legend2{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11px;color:var(--muted)}
+.legend2 span{display:flex;align-items:center;gap:5px}
+.legend2 i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.legend2 b{margin-left:2px;color:var(--ink);font-weight:600}
+#trend{width:100%;height:auto;display:block;margin-top:2px}
+/* ---------- bottom summary ---------- */
+.sum{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;
+  padding:8px 13px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);
+  box-shadow:0 -8px 24px -16px rgba(0,0,0,.4)}
+.sum .s1{flex:1;min-width:0}
+.sum .s1 em,.sum .s2 em,.sum .s3 em{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.sum .s1 b{display:block;font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sum .s2,.sum .s3{text-align:right;flex:none}
+.sum .s2 b,.sum .s3 b{display:block;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.sum .go{flex:none;font-size:10px;color:var(--accent-ink);border:1px solid var(--accent);border-radius:8px;padding:5px 8px}
+@media (min-width:760px){
+  .topbar,.tabs,main{max-width:720px;margin-left:auto;margin-right:auto}
+  .sum{padding-left:calc((100vw - 720px)/2 + 13px);padding-right:calc((100vw - 720px)/2 + 13px)}
+  #wafer{max-width:420px;margin:0 auto}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:340px){
+  .big{font-size:27px}
+  .tile b{font-size:17px}
+  h1{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="#eafff9" stroke-width="1.7"/>
+        <path d="M12 4.2v15.6M4.2 12h15.6" stroke="#eafff9" stroke-width=".9" opacity=".45"/>
+        <circle cx="12" cy="12" r="3.1" fill="#7ff0da" opacity=".85"/>
+      </svg></div>
+      <div class="bt"><h1>uIC 晶圆产出与成本</h1><p>DPW · 手机版 · 离线运行</p></div>
+    </div>
+    <div class="acts">
+      <button class="ico" id="btnCopy">复制</button>
+      <button class="ico" id="btnTheme">深色</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="视图切换">
+    <button data-tab="param" class="on">参数</button>
+    <button data-tab="yield">产出</button>
+    <button data-tab="cost">成本</button>
+  </nav>
+</div>
+
+<main>
+<!-- ============ 参数 ============ -->
+<section class="tab on" id="tab-param">
+
+  <details class="acc" open>
+    <summary><span class="idx">1</span>芯片与晶圆</summary>
+    <div class="acc-in">
+      <div class="row">
+        <div class="f"><label for="dw">宽度 W</label><div class="iw"><input id="dw" type="number" value="540" min="1" step="10" inputmode="decimal"><span class="u">μm</span></div></div>
+        <div class="f"><label for="dh">高度 H</label><div class="iw"><input id="dh" type="number" value="300" min="1" step="10" inputmode="decimal"><span class="u">μm</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="sx">切割道 X</label><div class="iw"><input id="sx" type="number" value="50" min="0" step="5" inputmode="decimal"><span class="u">μm</span></div></div>
+        <div class="f"><label for="sy">切割道 Y</label><div class="iw"><input id="sy" type="number" value="50" min="0" step="5" inputmode="decimal"><span class="u">μm</span></div></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="linkScribe" checked> X / Y 切割道联动</label>
+      <div class="chips">
+        <button class="chip" data-preset="540,300,50,50">540×300 · 道50</button>
+        <button class="chip" data-preset="540,300,80,80">540×300 · 道80</button>
+        <button class="chip" data-preset="1000,1000,100,100">1×1mm · 道100</button>
+        <button class="chip" data-preset="540,300,0,0">无切割道</button>
+      </div>
+      <div class="seg" id="segD" role="group" aria-label="晶圆尺寸">
+        <button data-d="150">6 寸</button><button data-d="200">8 寸</button>
+        <button data-d="300">12 寸</button><button data-d="custom">自定义</button>
+      </div>
+      <div class="row">
+        <div class="f"><label for="diam">晶圆直径</label><div class="iw"><input id="diam" type="number" value="200" min="20" max="450" step="1" inputmode="decimal"><span class="u">mm</span></div></div>
+        <div class="f"><label for="edge">边缘排除</label><div class="iw"><input id="edge" type="number" value="3" min="0" max="20" step="0.5" inputmode="decimal"><span class="u">mm</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="yield">良率 CP</label><div class="iw"><input id="yield" type="number" value="95" min="0" max="100" step="1" inputmode="decimal"><span class="u">%</span></div></div>
+        <div class="f"><label for="annual">年用晶圆量</label><div class="iw"><input id="annual" type="number" value="120" min="0" step="10" inputmode="decimal"><span class="u">片</span></div></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span class="idx">2</span>制程与报价</summary>
+    <div class="acc-in">
+      <div class="row">
+        <div class="f"><label for="node">制程节点</label>
+          <select id="node">
+            <option value="0.18" selected>0.18 μm (180nm)</option>
+            <option value="0.13">0.13 μm (130nm)</option>
+            <option value="0.11">0.11 μm (110nm)</option>
+            <option value="90nm">90nm</option>
+          </select></div>
+        <div class="f"><label for="volt">耐压等级</label>
+          <select id="volt">
+            <option value="5" selected>5 V</option><option value="12">12 V</option><option value="24">24 V</option>
+            <option value="40">40 V</option><option value="60">60 V</option><option value="100">100 V</option>
+            <option value="200">200 V</option>
+          </select></div>
+      </div>
+      <div class="f"><label for="analog">模拟占比 <b id="analogOut">80%</b></label>
+        <input id="analog" type="range" min="0" max="100" step="5" value="80"></div>
+      <div class="row">
+        <div class="f"><label for="mm">ESD · MM</label>
+          <select id="mm"><option value="100">MM 100 V</option><option value="200" selected>MM 200 V</option><option value="400">MM 400 V</option></select></div>
+        <div class="f"><label for="hbm">ESD · HBM</label>
+          <select id="hbm"><option value="500">HBM 500 V</option><option value="1000" selected>HBM 1000 V</option>
+            <option value="2000">HBM 2000 V</option><option value="4000">HBM 4000 V</option><option value="8000">HBM 8000 V</option></select></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="layers">光罩层数</label><div class="iw"><input id="layers" type="number" value="14" min="4" max="60" step="1" inputmode="numeric"><span class="u">层</span></div></div>
+        <div class="f"><label for="quote">报价季度</label>
+          <select id="quote">
+            <option value="2026Q4">2026 Q4</option><option value="2027Q1">2027 Q1</option>
+            <option value="2027Q2" selected>2027 Q2</option><option value="2027Q3">2027 Q3</option>
+            <option value="2027Q4">2027 Q4</option><option value="2027">2027 年（均价）</option>
+            <option value="2028Q1">2028 Q1</option><option value="2028Q2">2028 Q2</option>
+            <option value="2028Q3">2028 Q3</option><option value="2028Q4">2028 Q4</option>
+            <option value="2028">2028 年（均价）</option>
+          </select></div>
+      </div>
+      <div class="f"><label for="foundry">代工厂（国内前 10）</label><select id="foundry"></select></div>
+      <p class="hint" id="foundryNote"></p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span class="idx">3</span>Bump · CuSnAg</summary>
+    <div class="acc-in">
+      <section id="bumpCard" class="panel card">
+        <label class="chk"><input type="checkbox" id="bumpOn" checked> 计入 Bump 代工成本</label>
+        <div class="row">
+          <div class="f"><label for="bumps">每颗 bump 数</label><div class="iw"><input id="bumps" type="number" value="16" min="1" max="5000" step="1" inputmode="numeric"><span class="u">个</span></div></div>
+          <div class="f"><label for="pad">Pad 直径</label>
+            <select id="pad"><option value="30">Ø 30 μm</option><option value="35">Ø 35 μm</option>
+              <option value="40">Ø 40 μm</option><option value="45">Ø 45 μm</option>
+              <option value="50" selected>Ø 50 μm</option><option value="55">Ø 55 μm</option>
+              <option value="60">Ø 60 μm</option></select></div>
+        </div>
+        <div class="row">
+          <div class="f"><label for="thick">Bump 厚度</label>
+            <select id="thick"><option value="20">20 μm</option><option value="25">25 μm</option>
+              <option value="30" selected>30 μm</option><option value="35">35 μm</option>
+              <option value="40">40 μm</option><option value="45">45 μm</option>
+              <option value="50">50 μm</option></select></div>
+          <div class="f"><label>材料</label><div class="ro">CuSnAg</div></div>
+        </div>
+        <div class="f"><label for="bsup">Bump 供应商（国内前 10）</label><select id="bsup"></select></div>
+        <p class="hint" id="bsupNote"></p>
+        <p class="hint">模型 = 片区固定费（8″ $70 / 12″ $160）+ 镀层体积费 $0.21/mm³ × 单颗体积（π/4·Ø²·厚）× bump 数 × 管芯数。</p>
+      </section>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span class="idx">4</span>减薄 · 划片 · 倒膜</summary>
+    <div class="acc-in">
+      <div class="row">
+        <div class="f"><label for="target">减薄目标厚度</label>
+          <select id="target"><option value="80">80 μm</option><option value="90">90 μm</option>
+            <option value="100" selected>100 μm</option><option value="110">110 μm</option>
+            <option value="120">120 μm</option></select></div>
+        <div class="f"><label for="dicing">划片方式</label>
+          <select id="dicing"><option value="blade">刀片切割</option>
+            <option value="laserGroove">激光开槽 + 刀片</option><option value="laser">激光切割</option></select></div>
+      </div>
+      <div class="f"><label for="tsup">后道供应商（国内前 10）</label><select id="tsup"></select></div>
+      <p class="hint" id="tsupNote"></p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span class="idx">5</span>手动改价（可选）</summary>
+    <div class="acc-in">
+      <div class="row">
+        <div class="f"><label for="ovW">晶圆 $/片</label><div class="iw"><input id="ovW" type="number" min="0" step="10" placeholder="自动" inputmode="decimal"><span class="u">$</span></div></div>
+        <div class="f"><label for="ovB">Bump $/片</label><div class="iw"><input id="ovB" type="number" min="0" step="5" placeholder="自动" inputmode="decimal"><span class="u">$</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="ovT">减薄 $/片</label><div class="iw"><input id="ovT" type="number" min="0" step="5" placeholder="自动" inputmode="decimal"><span class="u">$</span></div></div>
+        <div class="f"><label for="ovD">划片 $/片</label><div class="iw"><input id="ovD" type="number" min="0" step="5" placeholder="自动" inputmode="decimal"><span class="u">$</span></div></div>
+      </div>
+      <div class="row">
+        <div class="f"><label for="ovF">倒膜 $/片</label><div class="iw"><input id="ovF" type="number" min="0" step="5" placeholder="自动" inputmode="decimal"><span class="u">$</span></div></div>
+        <div class="f"><label for="fx">汇率</label><div class="iw"><input id="fx" type="number" value="7.2" min="0.1" max="20" step="0.05" inputmode="decimal"><span class="u">¥/$</span></div></div>
+      </div>
+      <p class="hint">留空 = 按模型价；填入数字则直接覆盖该项单价，单项生效。</p>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary><span class="idx">?</span>手机端使用说明</summary>
+    <div class="acc-in">
+      <p class="hint" style="margin-top:2px">
+        · 微信里点开这个 .html 文件后，选右上角「…」→「用其他应用打开」（iOS 选 Safari / 安卓选浏览器）即可正常操作；<br>
+        · 所有计算在本机完成，不联网、不上传任何数据，可保存到「文件」App 反复使用；<br>
+        · 改完参数点右上「复制」，得到一份含全部参数与结果的文本，粘给同事即是一份可复核的记录；<br>
+        · 数字输入框会直接调起数字键盘；切割道 / 手动改价留空按 0 或按模型价处理。
+      </p>
+    </div>
+  </details>
+
+</section>
+
+<!-- ============ 产出 ============ -->
+<section class="tab" id="tab-yield">
+  <div class="card">
+    <div class="stage-h"><h2>晶圆排布 · 完整芯片</h2><div class="meta" id="stageMeta">Ø200 mm</div></div>
+    <div class="canvas-box">
+      <canvas id="wafer" width="600" height="600"></canvas>
+    </div>
+    <div class="legend-row">
+      <div class="legend">
+        <span><i style="background:#2aa98a"></i>完整芯片</span>
+        <span><i style="background:#3a4859"></i>边缘排除区</span>
+        <span><i style="border:1px dashed #8b9aab;background:transparent"></i>有效边界</span>
+      </div>
+      <div class="thumb"><canvas id="detail" width="300" height="300"></canvas><span id="detailCap">局部</span></div>
+    </div>
+    <div class="grid-info" id="gridInfo"></div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><span>每片完整芯片数</span><b id="vDie">—</b><small id="vDieSub">—</small></div>
+    <div class="tile"><span>良品数</span><b id="vGood">—</b><small id="vGoodSub">—</small></div>
+    <div class="tile"><span>排布覆盖率</span><b id="vUtil">—</b><small id="vUtilSub">—</small></div>
+    <div class="tile"><span>单颗成本</span><b id="vCost">—</b><small id="vCostSub">—</small></div>
+  </div>
+
+  <div class="card">
+    <div class="stage-h"><h2>不同晶圆尺寸对比</h2></div>
+    <div class="tw"><table>
+      <thead><tr><th>晶圆</th><th>完整芯片数</th><th>良品数</th><th>单颗成本</th><th>相对 8 寸</th></tr></thead>
+      <tbody id="sbody"></tbody>
+    </table></div>
+    <p class="hint" id="footNote">—</p>
+    <p class="hint" id="footStamp" style="font-family:var(--mono);font-size:10.5px">—</p>
+  </div>
+</section>
+
+<!-- ============ 成本 ============ -->
+<section class="tab" id="tab-cost">
+  <div class="card">
+    <div class="stage-h stack"><h2>单颗 uIC 总成本（良品）</h2><div class="meta" id="costMeta">—</div></div>
+    <div class="big" id="vPerDie">—</div>
+    <p class="hint" id="vPerDieSub" style="margin-top:3px">—</p>
+    <div class="row" style="margin-top:11px;margin-bottom:0">
+      <div class="tile"><span>单片晶圆总成本</span><b id="vPerWafer">—</b><small id="vPerWaferSub">—</small></div>
+      <div class="tile"><span>年用量成本</span><b id="vAnnual">—</b><small id="vAnnualSub">—</small></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stage-h"><h2>成本构成</h2></div>
+    <div class="bar" id="costBar"></div>
+    <div class="legend2" id="costLegend"></div>
+    <div class="tw" style="margin-top:10px"><table>
+      <thead><tr><th>成本项</th><th>$/片</th><th>$/颗</th><th>占比</th></tr></thead>
+      <tbody id="costBody"></tbody>
+    </table></div>
+    <p class="hint" id="costNote">—</p>
+  </div>
+
+  <div class="card">
+    <div class="stage-h"><h2>季度报价走势</h2></div>
+    <canvas id="trend" width="600" height="180"></canvas>
+    <p class="hint">前道晶圆价随季度指数变化；Bump 与后道按当前报价季度不变。</p>
+  </div>
+
+  <div class="card">
+    <div class="stage-h"><h2>代工厂对比</h2></div>
+    <div class="tw"><table>
+      <thead><tr><th>代工厂</th><th class="hide2">特点</th><th>晶圆 $</th><th>单颗</th><th>相对</th></tr></thead>
+      <tbody id="ftbody"></tbody>
+    </table></div>
+    <p class="hint" id="ftNote"></p>
+    <p class="hint">单价为行业预估中值（非报价单），谈判请用「参数 → 手动改价」覆盖。</p>
+  </div>
+</section>
+</main>
+
+<div class="sum" id="sum" role="button" tabindex="0" aria-label="查看成本">
+  <div class="s1"><em>单颗成本（良品）</em><b id="sumDie">—</b></div>
+  <div class="s2"><em>良品/片</em><b id="sumGood">—</b></div>
+  <div class="s3"><em>年成本</em><b id="sumAnnual">—</b></div>
+  <span class="go">成本 ›</span>
+</div>
+
+<script>
+
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = new Intl.NumberFormat('zh-CN');
+  function nf(x, d){ return Number(x).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+
+  /* ===================== data ===================== */
+  var QS = ['2026Q4','2027Q1','2027Q2','2027Q3','2027Q4','2028Q1','2028Q2','2028Q3','2028Q4'];
+  var IDX8  = [1.000, 1.040, 1.065, 1.085, 1.105, 1.115, 1.125, 1.135, 1.145];
+  var IDX12 = [1.000, 1.055, 1.075, 1.090, 1.100, 1.105, 1.110, 1.112, 1.115];
+  var BASE = {
+    '8' : {'0.18':415, '0.13':460, '0.11':490, '90nm':575},
+    '12': {'0.18':900, '0.13':970, '0.11':1030, '90nm':1350}
+  };
+  var VOLT = {'5':1.00, '12':1.03, '24':1.06, '40':1.09, '60':1.12, '100':1.18, '200':1.28};
+  var HBMF = {'500':1.00, '1000':1.00, '2000':1.02, '4000':1.05, '8000':1.10};
+  var MMF  = {'100':0, '200':0, '400':0.03};
+  var THINF = {80:1.22, 90:1.10, 100:1.00, 110:0.94, 120:0.88};
+  var DICEF = {blade:1.00, laserGroove:1.35, laser:1.80};
+  var DICEL = {blade:'刀片切割', laserGroove:'激光开槽 + 刀片', laser:'激光切割'};
+  var NODEL = {'0.18':'0.18 μm', '0.13':'0.13 μm', '0.11':'0.11 μm', '90nm':'90nm'};
+
+  var FOUNDRIES = [
+    {id:'smic',    name:'中芯国际 SMIC',   m:1.08, sizes:['8','12'], nodes:['0.18','0.13','0.11','90nm'], note:'8″ BCD 主力，2026 年两轮提价；12″ 成熟制程'},
+    {id:'hh',      name:'华虹集团 Hua Hong', m:1.06, sizes:['8','12'], nodes:['0.18','0.13','0.11','90nm'], note:'BCD 平台最全，12″ 90nm BCD 已量产'},
+    {id:'gta',     name:'积塔半导体 GTA',   m:1.00, sizes:['8','12'], nodes:['0.18','0.13','0.11','90nm'], note:'车规特色，8″ + 12″ 双线'},
+    {id:'asmc',    name:'上海先进 ASMC',    m:0.97, sizes:['8'],      nodes:['0.18','0.13','0.11'],        note:'8″ 模拟 / 高压'},
+    {id:'csmc',    name:'华润上华 CSMC',    m:0.95, sizes:['8'],      nodes:['0.18','0.13','0.11'],        note:'8″ BCD / 功率'},
+    {id:'smec',    name:'芯联集成 SMEC',    m:0.96, sizes:['8','12'], nodes:['0.18','0.13','90nm'],        note:'8″ + 12″ 车载 / 功率'},
+    {id:'nexchip', name:'晶合集成 Nexchip', m:0.93, sizes:['12'],     nodes:['0.18','0.13','90nm'],        note:'12″ 代工，成熟制程'},
+    {id:'cansemi', name:'粤芯半导体 CanSemi', m:0.93, sizes:['12'],    nodes:['0.18','0.13','0.11','90nm'], note:'12″ 模拟特色'},
+    {id:'ydm',     name:'燕东微 YDM',       m:0.91, sizes:['8'],      nodes:['0.18','0.13','0.11'],        note:'8″ 特色工艺'},
+    {id:'silan',   name:'士兰微 Silan',     m:0.90, sizes:['8'],      nodes:['0.18','0.13'],               note:'IDM 自用为主，产能外溢'}
+  ];
+
+  var BSUP = [
+    {id:'jcet',    name:'长电科技 JCET',      m:1.00, note:'8″ / 12″ 全制程 Cu pillar / solder bump'},
+    {id:'tfme',    name:'通富微电 TFME',      m:0.98, note:'8″ / 12″ bump + 先进封装'},
+    {id:'htht',    name:'华天科技 Huatian',   m:0.96, note:'8″ / 12″ bump（天水 / 西安 / 昆山）'},
+    {id:'sjsemi',  name:'盛合晶微 SJ Semi',   m:1.04, note:'12″ 先进封装，Cu pillar / 2.5D'},
+    {id:'forehope',name:'甬矽电子 Forehope',  m:0.95, note:'8″ / 12″ bump + SiP'},
+    {id:'wlcsp',   name:'晶方科技 WLCSP',     m:1.02, note:'晶圆级封装，CIS / WLCSP'},
+    {id:'chipmore',name:'颀中科技 Chipmore',  m:0.97, note:'显示驱动凸块（金凸块为主）'},
+    {id:'huicheng',name:'汇成股份',           m:0.97, note:'显示驱动凸块（金凸块为主）'},
+    {id:'anpower', name:'气派科技',           m:0.93, note:'8″ / 12″ 封装，bump 产能有限'},
+    {id:'blujet',  name:'蓝箭电子',           m:0.92, note:'8″ 封装 / 划片，bump 外协'}
+  ];
+
+  var TSUP = [
+    {id:'jcet',    name:'长电科技 JCET',    m:1.00, note:'减薄 / 划片 / 分片倒膜一体'},
+    {id:'tfme',    name:'通富微电 TFME',    m:0.98, note:'减薄 / 划片 / 分片倒膜一体'},
+    {id:'htht',    name:'华天科技 Huatian', m:0.96, note:'减薄 / 划片 / 分片倒膜一体'},
+    {id:'forehope',name:'甬矽电子 Forehope',m:0.95, note:'减薄 / 划片 / 分片倒膜'},
+    {id:'anpower', name:'气派科技',         m:0.93, note:'8″ / 12″ 减薄划片'},
+    {id:'blujet',  name:'蓝箭电子',         m:0.92, note:'8″ 划片 / 封装'},
+    {id:'goodark', name:'苏州固锝',         m:0.94, note:'8″ 减薄 / 划片'},
+    {id:'chipmore',name:'颀中科技',         m:0.97, note:'减薄 / 划片'},
+    {id:'huicheng',name:'汇成股份',         m:0.97, note:'减薄 / 划片'},
+    {id:'wlcsp',   name:'晶方科技',         m:1.02, note:'晶圆级减薄 / 划片'}
+  ];
+
+  var COLORS = {wafer:'#0f766e', bump:'#d97706', thin:'#3b82f6', dice:'#8b5cf6', tape:'#94a3b8'};
+
+  /* ===================== state ===================== */
+  var S = {
+    w:540, h:300, sx:50, sy:50, D:200, edge:3, yieldPct:95, annual:120,
+    node:'0.18', volt:'5', analog:80, mm:'200', hbm:'1000', layers:14,
+    foundry:'hh', quote:'2027Q2',
+    bumpOn:true, bumps:16, pad:50, thick:30, bsup:'jcet',
+    target:100, dicing:'blade', tsup:'jcet',
+    fx:7.2, ovW:0, ovB:0, ovT:0, ovD:0, ovF:0
+  };
+
+  /* ===================== core: exact lattice count ===================== */
+  function countDies(w, h, sx, sy, D, edge){
+    var R = D/2 - edge;
+    if (R <= 0 || w <= 0 || h <= 0) return { n:0, ox:0, oy:0, R:R, px:w+sx, py:h+sy, rows:0, cols:0 };
+    var px = w + sx, py = h + sy;
+    var jmax = Math.floor((R + h)/py) + 2;
+    var NX = 64, NY = 32, best = 0, box = 0, boy = 0;
+    for (var a = 0; a < NX; a++){
+      var ox = px * a / NX;
+      for (var b = 0; b < NY; b++){
+        var oy = py * b / NY, n = 0;
+        for (var j = -jmax; j <= jmax; j++){
+          var yy = Math.abs(oy + j*py) + h/2;
+          if (yy >= R) continue;
+          var M = Math.sqrt(R*R - yy*yy) - w/2;
+          if (M < 0) continue;
+          var lo = Math.ceil((-M - ox)/px), hi = Math.floor((M - ox)/px);
+          if (hi >= lo) n += hi - lo + 1;
+        }
+        if (n > best){ best = n; box = ox; boy = oy; }
+      }
+    }
+    var rows = 0, cols = 0;
+    for (var jj = -jmax; jj <= jmax; jj++){
+      var y2 = Math.abs(boy + jj*py) + h/2;
+      if (y2 >= R) continue;
+      var M2 = Math.sqrt(R*R - y2*y2) - w/2;
+      if (M2 < 0) continue;
+      var l2 = Math.ceil((-M2 - box)/px), h2 = Math.floor((M2 - box)/px);
+      if (h2 >= l2){ rows++; cols = Math.max(cols, h2 - l2 + 1); }
+    }
+    return { n:best, ox:box, oy:boy, R:R, px:px, py:py, rows:rows, cols:cols };
+  }
+
+  var wantedFoundry = null;   // from URL params, consumed by refreshFoundry()
+  var _diesKey = '', _dies = null;
+  function diesNow(){
+    var key = [S.w, S.h, S.sx, S.sy, S.D, S.edge].join('|');
+    if (key !== _diesKey){ _diesKey = key; _dies = countDies(S.w/1000, S.h/1000, S.sx/1000, S.sy/1000, S.D, S.edge); }
+    return _dies;
+  }
+
+  /* ===================== cost model ===================== */
+  function sizeKey(D){ return D === 300 ? '12' : (D === 200 ? '8' : null); }
+  function byId(arr, id){ for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+  function analogFactor(){ return 1 + 0.0035 * (S.analog - 80); }
+  function esdFactor(){ return HBMF[S.hbm] * (1 + MMF[S.mm]); }
+
+  function priceAt(node, sk, f, quoteLabel){
+    var idxs = [];
+    QS.forEach(function(q, i){
+      if (quoteLabel.length === 4){ if (q.slice(0, 4) === quoteLabel) idxs.push(i); }
+      else if (q === quoteLabel) idxs.push(i);
+    });
+    if (!idxs.length) idxs = [QS.indexOf(S.quote) >= 0 ? QS.indexOf(S.quote) : 2];
+    var sum = 0;
+    idxs.forEach(function(i){
+      var idx = (sk === '12' ? IDX12 : IDX8)[i] * (node === '90nm' ? (1 + 0.015 * i) : 1);
+      sum += BASE[sk][node] * idx;
+    });
+    var avg = sum / idxs.length;
+    var p = avg * f.m * VOLT[S.volt] * analogFactor() * esdFactor();
+    p += (S.layers - 14) * (sk === '12' ? 38 : 16);
+    return p;
+  }
+
+  /* Bump 定价（2026-12 校订）：单价锚定 OSAT 招股书披露的“每片”均价，而不是按颗计价。
+     颀中科技招股书：非显示类凸块 8″ 643 元/片、12″ 1,556 元/片（2022H1，毛利率约 40%）；
+     盛合晶微招股书：12″ 中段硅片加工（凸块 + 中测）2,349 元/片（2024）、2,597 元/片（2025H1）。
+     模型 = 片区固定费 + 镀层体积费（体积 ∝ pad² × 厚度 × 颗数）。
+     BUMPFIX：8″ $70 ≈ ¥500，12″ $160 ≈ ¥1,150（在 2021–22 均价上留约 5–10% 的年份余量）。 */
+  var BUMPFIX = {'8': 70, '12': 160};
+  var BUMP_PER_MM3 = 0.21;   // $/mm³ 镀层体积，≈ ¥1.5/mm³
+  function bumpCost(sk, dies){
+    if (!S.bumpOn) return 0;
+    var sup = byId(BSUP, S.bsup) || BSUP[0];
+    var vol = Math.PI / 4 * Math.pow(S.pad / 1000, 2) * (S.thick / 1000) * S.bumps * dies; // mm³
+    return (BUMPFIX[sk] + BUMP_PER_MM3 * vol) * sup.m;
+  }
+  function backEnd(sk){
+    var sup = byId(TSUP, S.tsup) || TSUP[0];
+    return {
+      thin: (sk === '12' ? 62 : 38) * THINF[S.target] * sup.m,
+      dice: (sk === '12' ? 80 : 52) * DICEF[S.dicing] * sup.m,
+      tape: (sk === '12' ? 55 : 35) * sup.m
+    };
+  }
+
+  function computeFor(sk, D, dies, quoteLabel, foundryId){
+    if (!sk) return null;
+    var f = byId(FOUNDRIES, foundryId || S.foundry);
+    if (!f || f.sizes.indexOf(sk) < 0 || f.nodes.indexOf(S.node) < 0) return null;
+    var good = Math.round(dies * S.yieldPct / 100);
+    var wafer = Math.round(priceAt(S.node, sk, f, quoteLabel));
+    var bump = bumpCost(sk, dies);
+    var be = backEnd(sk);
+    var thin = be.thin, dice = be.dice, tape = be.tape;
+    if (S.ovW > 0) wafer = S.ovW;
+    if (S.ovB > 0) bump = S.ovB;
+    if (S.ovT > 0) thin = S.ovT;
+    if (S.ovD > 0) dice = S.ovD;
+    if (S.ovF > 0) tape = S.ovF;
+    var total = wafer + bump + thin + dice + tape;
+    return { sk:sk, D:D, dies:dies, good:good, wafer:wafer, bump:bump, thin:thin, dice:dice, tape:tape,
+             total:total, perDie: good > 0 ? total / good : 0, f:f };
+  }
+  function compute(quoteLabel){
+    return computeFor(sizeKey(S.D), S.D, diesNow().n, quoteLabel || S.quote, S.foundry);
+  }
+
+  /* ===================== wafer rendering ===================== */
+  var DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+  function drawWafer(){
+    var cv = $('wafer');
+    var cssSize = cv.clientWidth || 560;
+    var Sz = Math.round(cssSize * DPR);
+    cv.width = Sz; cv.height = Sz;
+    var ctx = cv.getContext('2d');
+    var D = S.D, R = Math.max(0.001, D/2 - S.edge);
+    var pad = Sz * 0.045;
+    var scale = (Sz - pad*2) / D;
+    var cx = Sz/2, cy = Sz/2;
+
+    ctx.clearRect(0,0,Sz,Sz);
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    var g = ctx.createRadialGradient(-Sz*0.12, -Sz*0.14, Sz*0.05, 0, 0, (D/2)*scale);
+    g.addColorStop(0, '#26313f');
+    g.addColorStop(0.62, '#151d28');
+    g.addColorStop(1, '#0c131b');
+    ctx.beginPath(); ctx.arc(0,0,(D/2)*scale,0,Math.PI*2); ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(140,160,180,.30)'; ctx.stroke();
+
+    var r = diesNow();
+    var dieFill = ctx.createLinearGradient(-R*scale, -R*scale, R*scale, R*scale);
+    dieFill.addColorStop(0, '#35c9a3');
+    dieFill.addColorStop(0.55, '#2aa98a');
+    dieFill.addColorStop(1, '#1f8e77');
+    ctx.fillStyle = dieFill;
+
+    if (r.n > 0){
+      var wmm = S.w/1000, hmm = S.h/1000;
+      var pxs = r.px*scale, pys = r.py*scale;
+      var jmax = Math.floor((r.R + hmm)/r.py) + 2;
+      var drawGrid = Math.min(wmm*scale, hmm*scale) >= 7;
+      var cellW = drawGrid ? wmm*scale : pxs;
+      var cellH = drawGrid ? hmm*scale : pys;
+      var insetX = drawGrid ? (pxs - wmm*scale)/2 : 0;
+      var insetY = drawGrid ? (pys - hmm*scale)/2 : 0;
+      ctx.beginPath();
+      for (var j = -jmax; j <= jmax; j++){
+        var yy = Math.abs(r.oy + j*r.py) + hmm/2;
+        if (yy >= r.R) continue;
+        var M = Math.sqrt(r.R*r.R - yy*yy) - wmm/2;
+        if (M < 0) continue;
+        var lo = Math.ceil((-M - r.ox)/r.px), hi = Math.floor((M - r.ox)/r.px);
+        var yTop = (-(r.oy + j*r.py) - hmm/2) * scale;
+        for (var i = lo; i <= hi; i++){
+          ctx.rect(((r.ox + i*r.px) - wmm/2) * scale + insetX, yTop + insetY, cellW, cellH);
+        }
+      }
+      ctx.fill();
+      if (!drawGrid && pys >= 2.6){
+        ctx.save();
+        ctx.clip();
+        ctx.beginPath();
+        for (var j2 = -jmax; j2 <= jmax; j2++){
+          var y3 = (-(r.oy + j2*r.py) - hmm/2) * scale;
+          ctx.moveTo(-R*scale, y3); ctx.lineTo(R*scale, y3);
+        }
+        var imax = Math.floor((r.R + wmm)/r.px) + 2;
+        for (var i2 = -imax; i2 <= imax; i2++){
+          var x3 = ((r.ox + i2*r.px) - wmm/2) * scale;
+          ctx.moveTo(x3, -R*scale); ctx.lineTo(x3, R*scale);
+        }
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = 'rgba(6,20,24,.28)';
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, r.R*scale, 0, Math.PI*2);
+      ctx.clip();
+      var sheen = ctx.createLinearGradient(-R*scale, -R*scale, R*scale*0.6, R*scale);
+      sheen.addColorStop(0, 'rgba(255,255,255,.13)');
+      sheen.addColorStop(0.42, 'rgba(255,255,255,.02)');
+      sheen.addColorStop(1, 'rgba(0,0,0,.12)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(-R*scale, -R*scale, R*scale*2, R*scale*2);
+      ctx.restore();
+    }
+
+    if (S.edge > 0){
+      ctx.beginPath();
+      ctx.arc(0,0,R*scale,0,Math.PI*2);
+      ctx.lineWidth = S.edge*scale;
+      ctx.strokeStyle = 'rgba(120,135,150,.22)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0,0,R*scale,0,Math.PI*2);
+      ctx.setLineDash([5,5]);
+      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = 'rgba(150,170,190,.65)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.strokeStyle = 'rgba(190,210,225,.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-Sz*0.018,0); ctx.lineTo(Sz*0.018,0);
+    ctx.moveTo(0,-Sz*0.018); ctx.lineTo(0,Sz*0.018);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.font = '500 ' + (11*DPR).toFixed(0) + 'px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = 'rgba(130,148,166,.95)';
+    ctx.textAlign = 'center';
+    ctx.fillText('Ø ' + D + ' mm', cx, Sz - pad*0.28);
+    return { r:r, cssScale: scale/DPR };
+  }
+
+  function drawDetail(r, mainScale){
+    var cv = $('detail');
+    var Sz = 300;
+    cv.width = Sz; cv.height = Sz;
+    var ctx = cv.getContext('2d');
+    var wmm = S.w/1000, hmm = S.h/1000;
+    var N = 7;
+    var s = Math.min(Sz/(N*r.px), Sz/(N*r.py));
+    var ox = (Sz - N*r.px*s)/2, oy = (Sz - N*r.py*s)/2;
+    ctx.clearRect(0,0,Sz,Sz);
+    ctx.fillStyle = '#0d141c';
+    ctx.fillRect(0,0,Sz,Sz);
+    var fill = ctx.createLinearGradient(0,0,Sz,Sz);
+    fill.addColorStop(0, '#3ad0a9');
+    fill.addColorStop(1, '#1f8f78');
+    ctx.fillStyle = fill;
+    var gw = Math.max(wmm*s, 1), gh = Math.max(hmm*s, 1);
+    for (var j = 0; j < N; j++){
+      for (var i = 0; i < N; i++){
+        ctx.fillRect(ox + i*r.px*s, oy + j*r.py*s, gw, gh);
+      }
+    }
+    ctx.strokeStyle = 'rgba(210,255,245,.9)';
+    ctx.lineWidth = 1.5;
+    var c = Math.floor(N/2);
+    ctx.strokeRect(ox + c*r.px*s + 0.75, oy + c*r.py*s + 0.75, gw - 1.5, gh - 1.5);
+    var zoom = mainScale > 0 ? Math.round(s / mainScale) : 0;
+    $('detailCap').textContent = '局部 · 7×7 颗 · ×' + (zoom || 1);
+  }
+
+  /* ===================== cost panel ===================== */
+  function renderCost(c){
+    if (!c){
+      $('vPerDie').textContent = '—'; $('vPerDieSub').textContent = '—';
+      $('vPerWafer').textContent = '—'; $('vPerWaferSub').textContent = '—';
+      $('vAnnual').textContent = '—'; $('vAnnualSub').textContent = '—';
+      $('costBar').innerHTML = ''; $('costLegend').innerHTML = '';
+      $('costBody').innerHTML = '';
+      $('costNote').textContent = '成本模型仅覆盖 8 / 12 寸且当前代工厂支持「该尺寸 + 该节点」的组合；6 寸 / 自定义直径仅做产出统计。';
+      $('costMeta').textContent = (S.D === 200 || S.D === 300) ? '无可用报价组合' : '仅 8 / 12 寸有报价模型';
+      return;
+    }
+    $('vPerDie').innerHTML = '$' + nf(c.perDie, 4) + '<small>≈ ¥' + nf(c.perDie * S.fx, 3) + ' / 颗</small>';
+    $('vPerDieSub').textContent = '良品 ' + fmt.format(c.good) + ' 颗/片 · 含 ' + NODEL[S.node] + ' · ' + S.quote + ' 预报价';
+    $('vPerWafer').textContent = '$' + nf(Math.round(c.total), 0);
+    $('vPerWaferSub').textContent = '≈ ¥' + nf(Math.round(c.total * S.fx), 0) + ' / 片';
+    $('vAnnual').textContent = '$' + nf(Math.round(c.total * S.annual), 0);
+    $('vAnnualSub').textContent = '≈ ¥' + nf(Math.round(c.total * S.annual * S.fx), 0) + ' · 年产 ' + fmt.format(c.good * S.annual) + ' 颗';
+    $('costMeta').textContent = (c.sk === '12' ? '12' : '8') + ' 寸 · ' + NODEL[S.node] + ' · ' + S.volt + 'V · ' + S.quote + ' · ' + c.f.name.split(' ')[0];
+
+    var supB = byId(BSUP, S.bsup) || BSUP[0];
+    var items = [
+      {k:'wafer', name:'晶圆制造（前道）', v:c.wafer, desc: NODEL[S.node] + ' · ' + S.volt + 'V · 模拟 ' + S.analog + '% · ' + S.layers + ' 层 · ' + c.f.name.split(' ')[0]},
+      {k:'bump',  name:'Bump（CuSnAg）',  v:c.bump,  desc: S.bumpOn ? (S.bumps + ' 个/颗 · pad Ø' + S.pad + 'μm · ' + S.thick + 'μm · ' + supB.name.split(' ')[0]) : '未计入'},
+      {k:'thin',  name:'减薄',             v:c.thin,  desc:'至 ' + S.target + ' μm（不含 bump）'},
+      {k:'dice',  name:'划片',             v:c.dice,  desc: DICEL[S.dicing] + ' · 切割道 ' + S.sx + '/' + S.sy + 'μm'},
+      {k:'tape',  name:'倒膜（4 寸蓝膜框）', v:c.tape, desc:'分片倒膜至 4 寸膜框，供刺晶至 BT 基板'}
+    ];
+    var tot = c.total || 1;
+    var bar = '', leg = '', body = '';
+    items.forEach(function(it){
+      var pct = it.v / tot * 100;
+      if (it.v > 0) bar += '<i style="width:' + pct.toFixed(2) + '%;background:' + COLORS[it.k] + '" title="' + it.name + '"></i>';
+      leg += '<span><i style="background:' + COLORS[it.k] + '"></i>' + it.name.split('（')[0] + '<b>$' + nf(Math.round(it.v), 0) + '</b></span>';
+      body += '<tr><td>' + it.name + '<span class="subdesc">' + it.desc + '</span></td>' +
+              '<td>' + nf(Math.round(it.v), 0) + '</td>' +
+              '<td>' + (c.good > 0 ? '$' + nf(it.v / c.good, 4) : '—') + '</td>' +
+              '<td>' + pct.toFixed(1) + '%</td></tr>';
+    });
+    body += '<tr class="tot"><td>合计</td><td>' + nf(Math.round(c.total), 0) + '</td><td>$' + nf(c.perDie, 4) + '</td><td>100%</td></tr>';
+    $('costBar').innerHTML = bar;
+    $('costLegend').innerHTML = leg;
+    $('costBody').innerHTML = body;
+    $('costNote').textContent = '单价为预估区间中值（非报价单），可在左侧「手动改价」覆盖任一单片段价；单颗成本按良品数分摊。';
+  }
+
+  /* ===================== trend chart ===================== */
+  function drawTrend(){
+    var cv = $('trend');
+    var W = cv.clientWidth || 620, H = 180;
+    var dpr = Math.min(2, window.devicePixelRatio || 1.5);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var cs = getComputedStyle(document.documentElement);
+    var ink = cs.getPropertyValue('--ink').trim() || '#0d1218';
+    var muted = cs.getPropertyValue('--muted').trim() || '#61707e';
+    var lineC = cs.getPropertyValue('--line').trim() || '#e2e7ee';
+    var accent = cs.getPropertyValue('--accent').trim() || '#0f766e';
+    var ff = getComputedStyle(document.body).fontFamily;
+
+    var pts = QS.map(function(q){ var c = compute(q); return c ? c.perDie : null; });
+    var valid = pts.filter(function(v){ return v !== null; });
+    var L = 52, R = 14, T = 16, B = 26;
+    if (!valid.length){
+      ctx.fillStyle = muted; ctx.font = '12px ' + ff; ctx.textAlign = 'center';
+      ctx.fillText('当前尺寸 / 节点无可用报价', W/2, H/2);
+      return;
+    }
+    var mn = Math.min.apply(null, valid), mx = Math.max.apply(null, valid);
+    if (mx === mn) mx = mn * 1.1;
+    var pad = (mx - mn) * 0.22 || mn * 0.05;
+    mn -= pad; mx += pad;
+    var X = function(i){ return L + i * (W - L - R) / (QS.length - 1); };
+    var Y = function(v){ return T + (1 - (v - mn) / (mx - mn)) * (H - T - B); };
+
+    ctx.font = '10px ' + ff;
+    ctx.textAlign = 'right';
+    for (var g = 0; g <= 2; g++){
+      var val = mn + (mx - mn) * g / 2;
+      var gy = Y(val);
+      ctx.strokeStyle = lineC; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(W - R, gy); ctx.stroke();
+      ctx.fillStyle = muted;
+      ctx.fillText('$' + val.toFixed(4), L - 6, gy + 3);
+    }
+
+    // area under curve
+    ctx.beginPath();
+    pts.forEach(function(v, i){ if (v === null) return; var x = X(i), y = Y(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.lineTo(X(QS.length - 1), H - B); ctx.lineTo(X(0), H - B); ctx.closePath();
+    var grad = ctx.createLinearGradient(0, T, 0, H - B);
+    grad.addColorStop(0, accent + '33');
+    grad.addColorStop(1, accent + '00');
+    ctx.fillStyle = grad; ctx.fill();
+
+    ctx.beginPath();
+    var started = false;
+    pts.forEach(function(v, i){ if (v === null) return; var x = X(i), y = Y(v); if (!started){ ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y); });
+    ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+
+    var curIdx = -1;
+    for (var ci = 0; ci < QS.length; ci++) if (QS[ci] === S.quote) curIdx = ci;
+
+    pts.forEach(function(v, i){
+      if (v === null) return;
+      var x = X(i), y = Y(v);
+      ctx.beginPath(); ctx.arc(x, y, i === curIdx ? 4.5 : 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = i === curIdx ? accent : '#ffffff';
+      ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+    });
+
+    ctx.textAlign = 'center'; ctx.fillStyle = muted; ctx.font = '10px ' + ff;
+    QS.forEach(function(q, i){ ctx.fillText(q.slice(2), X(i), H - 8); });
+
+    if (curIdx >= 0){
+      var v = pts[curIdx];
+      ctx.fillStyle = ink; ctx.font = '600 11px ' + ff; ctx.textAlign = curIdx > 6 ? 'right' : 'left';
+      ctx.fillText('$' + v.toFixed(4) + ' · ' + QS[curIdx], X(curIdx) + (curIdx > 6 ? -8 : 8), Y(v) - 9);
+    } else if (S.quote.length === 4){
+      // annual quote: mark the year's four quarters
+      ctx.fillStyle = ink; ctx.font = '600 11px ' + ff; ctx.textAlign = 'left';
+      var first = -1, last = -1;
+      QS.forEach(function(q, i){ if (q.slice(0, 4) === S.quote){ if (first < 0) first = i; last = i; } });
+      if (first >= 0){
+        ctx.strokeStyle = accent; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(first) - 8, T); ctx.lineTo(X(first) - 8, H - B); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(X(last) + 8, T); ctx.lineTo(X(last) + 8, H - B); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillText(S.quote + ' 年均价', X(first) - 4, T + 2);
+      }
+    }
+  }
+
+  /* ===================== tables ===================== */
+  function renderFoundryTable(){
+    var tb = $('ftbody');
+    var sk = sizeKey(S.D);
+    if (!sk){ tb.innerHTML = '<tr><td colspan="5" class="desc">仅 8 / 12 寸有报价模型</td></tr>'; $('ftNote').textContent = ''; return; }
+    var rows = FOUNDRIES.filter(function(f){ return f.sizes.indexOf(sk) >= 0 && f.nodes.indexOf(S.node) >= 0; });
+    if (!rows.length){ tb.innerHTML = '<tr><td colspan="5" class="desc">该尺寸 / 节点暂无支持的代工厂</td></tr>'; $('ftNote').textContent = ''; return; }
+    var dies = diesNow().n;
+    var list = rows.map(function(f){
+      var c = computeFor(sk, S.D, dies, S.quote, f.id);
+      return { f:f, c:c };
+    }).filter(function(o){ return o.c; });
+    list.sort(function(a, b){ return a.c.total - b.c.total; });
+    var best = list[0].c.total;
+    tb.innerHTML = list.map(function(o){
+      var cur = o.f.id === S.foundry ? ' class="cur"' : '';
+      return '<tr' + cur + ' data-fid="' + o.f.id + '" style="cursor:pointer">' +
+        '<td>' + o.f.name + '</td>' +
+        '<td class="desc">' + o.f.note + '</td>' +
+        '<td>' + nf(Math.round(o.c.wafer), 0) + '</td>' +
+        '<td>$' + nf(o.c.perDie, 4) + '</td>' +
+        '<td>' + (o.c.total / best).toFixed(2) + '×</td></tr>';
+    }).join('');
+    $('ftNote').textContent = '共 ' + list.length + ' 家 · 系数 ' + list[0].f.m.toFixed(2) + '–' + list[list.length - 1].f.m.toFixed(2) + ' · 点击行切换代工厂';
+  }
+
+  function renderSizeTable(){
+    var rows = [{d:150, l:'6 寸'}, {d:200, l:'8 寸'}, {d:300, l:'12 寸'}];
+    var base8 = countDies(S.w/1000, S.h/1000, S.sx/1000, S.sy/1000, 200, S.edge).n;
+    var html = '';
+    rows.forEach(function(row){
+      var sk = sizeKey(row.d);
+      var rr = countDies(S.w/1000, S.h/1000, S.sx/1000, S.sy/1000, row.d, S.edge);
+      var good = Math.round(rr.n * S.yieldPct / 100);
+      var c = sk ? computeFor(sk, row.d, rr.n, S.quote, S.foundry) : null;
+      var cur = row.d === S.D ? ' class="cur"' : '';
+      html += '<tr' + cur + '><td>' + row.l + '</td><td>' + fmt.format(rr.n) + '</td><td>' + fmt.format(good) + '</td>' +
+        '<td>' + (c ? '$' + nf(c.perDie, 4) : '—') + '</td>' +
+        '<td>' + (base8 > 0 ? (rr.n / base8).toFixed(2) + '×' : '—') + '</td></tr>';
+    });
+    $('sbody').innerHTML = html;
+  }
+
+  /* ===================== update ===================== */
+  var rafId = null;
+
+  function update(){
+    readAll();
+    refreshFoundry();
+    var shot = drawWafer();
+    var r = shot.r;
+    drawDetail(r, shot.cssScale);
+    var R = Math.max(0, S.D/2 - S.edge);
+    var areaDie = (S.w/1000) * (S.h/1000);
+    var areaUsable = Math.PI * R * R;
+    var cover = areaUsable > 0 ? (r.n * r.px * r.py / areaUsable * 100) : 0;
+    var net = areaUsable > 0 ? (r.n * areaDie / areaUsable * 100) : 0;
+    var good = Math.round(r.n * S.yieldPct / 100);
+
+    $('vDie').textContent = fmt.format(r.n);
+    $('vDieSub').textContent = 'gross die · ' + (S.D/10).toFixed(1) + ' 寸片';
+    $('vGood').textContent = fmt.format(good);
+    $('vGoodSub').textContent = '@ ' + S.yieldPct + '% 良率';
+    $('vUtil').textContent = cover.toFixed(1) + '%';
+    $('vUtilSub').textContent = '芯片净面积 ' + net.toFixed(1) + '%';
+
+    $('stageMeta').textContent = 'Ø' + S.D + ' mm · 单颗 ' + S.w + '×' + S.h + ' μm';
+    var scribeShare = (r.px * r.py > 0) ? (1 - areaDie/(r.px * r.py)) * 100 : 0;
+    $('gridInfo').innerHTML =
+      '<span>行 × 列 <b>' + fmt.format(r.rows) + ' × ' + fmt.format(r.cols) + '</b></span>' +
+      '<span>节距 <b>' + (S.w + S.sx) + ' × ' + (S.h + S.sy) + ' μm</b></span>' +
+      '<span>芯片面积 <b>' + areaDie.toFixed(3) + ' mm²</b></span>' +
+      '<span>切割道占比 <b>' + scribeShare.toFixed(1) + '%</b></span>';
+
+    $('footStamp').textContent = 'R = ' + R.toFixed(1) + ' mm · 节距 ' + (S.w + S.sx) + ' × ' + (S.h + S.sy) + ' μm';
+    $('footNote').textContent = '当前参数：芯片 ' + S.w + ' × ' + S.h + ' μm · 切割道 ' + S.sx + '/' + S.sy + ' μm · 边缘排除 ' + S.edge + ' mm';
+
+    $('analogOut').textContent = S.analog + '% 模拟 / ' + (100 - S.analog) + '% 数字';
+    var bs = byId(BSUP, S.bsup) || BSUP[0];
+    $('bsupNote').textContent = bs.note + ' · 系数 ' + bs.m.toFixed(2);
+    var ts = byId(TSUP, S.tsup) || TSUP[0];
+    $('tsupNote').textContent = ts.note + ' · 系数 ' + ts.m.toFixed(2);
+    $('bumpCard').className = 'panel card' + (S.bumpOn ? '' : ' off');
+
+    var c = compute(S.quote);
+    renderCost(c);
+    $('vCost').textContent = c ? '$' + nf(c.perDie, 4) : '—';
+    $('vCostSub').textContent = c ? ('≈ ¥' + nf(c.perDie * S.fx, 3) + ' / 颗') : '—';
+
+    drawTrend();
+    renderFoundryTable();
+    renderSizeTable();
+  }
+
+  function scheduleUpdate(){
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(function(){ rafId = null; update(); });
+  }
+
+  /* ===================== inputs ===================== */
+  function num(el, fallback, min, max){
+    var v = parseFloat(el.value);
+    if (!isFinite(v)) v = fallback;
+    if (min !== undefined) v = Math.max(min, v);
+    if (max !== undefined) v = Math.min(max, v);
+    return v;
+  }
+
+  function readAll(){
+    S.w  = num($('dw'), 540, 1);
+    S.h  = num($('dh'), 300, 1);
+    S.sx = num($('sx'), 50, 0);
+    S.sy = num($('sy'), 50, 0);
+    S.D  = num($('diam'), 200, 20, 450);
+    S.edge = num($('edge'), 3, 0, 40);
+    S.yieldPct = num($('yield'), 95, 0, 100);
+    S.annual = num($('annual'), 120, 0);
+    if (S.edge > S.D/2 - 1){ S.edge = Math.max(0, S.D/2 - 1); $('edge').value = S.edge; }
+
+    S.node = $('node').value;
+    S.volt = $('volt').value;
+    S.analog = num($('analog'), 80, 0, 100);
+    S.mm = $('mm').value;
+    S.hbm = $('hbm').value;
+    S.layers = num($('layers'), 14, 4, 60);
+    S.quote = $('quote').value;
+    S.foundry = $('foundry').value;
+
+    S.bumpOn = $('bumpOn').checked;
+    S.bumps = num($('bumps'), 16, 1, 5000);
+    S.pad = parseFloat($('pad').value);
+    S.thick = parseFloat($('thick').value);
+    S.bsup = $('bsup').value;
+
+    S.target = parseFloat($('target').value);
+    S.dicing = $('dicing').value;
+    S.tsup = $('tsup').value;
+
+    S.fx = num($('fx'), 7.2, 0.1, 20);
+    S.ovW = num($('ovW'), 0, 0);
+    S.ovB = num($('ovB'), 0, 0);
+    S.ovT = num($('ovT'), 0, 0);
+    S.ovD = num($('ovD'), 0, 0);
+    S.ovF = num($('ovF'), 0, 0);
+  }
+
+  function refreshFoundry(){
+    var sk = sizeKey(S.D);
+    var ok = FOUNDRIES.filter(function(f){
+      return sk && f.sizes.indexOf(sk) >= 0 && f.nodes.indexOf(S.node) >= 0;
+    });
+    var sel = $('foundry');
+    var cur = wantedFoundry || sel.value || S.foundry;
+    if (!ok.some(function(f){ return f.id === cur; })) cur = ok.length ? (ok.some(function(f){ return f.id === 'hh'; }) ? 'hh' : ok[0].id) : '';
+    wantedFoundry = null;
+    sel.innerHTML = ok.map(function(f){ return '<option value="' + f.id + '">' + f.name + '</option>'; }).join('');
+    if (cur){ sel.value = cur; }
+    S.foundry = cur;
+    var note = '';
+    if (ok.length){
+      var f = byId(ok, cur);
+      note = (f ? f.note : '') + ' · 系数 ' + (f ? f.m.toFixed(2) : '—');
+    } else {
+      note = '当前尺寸 / 节点没有匹配的国内代工厂（6 寸与自定义直径不参与报价）';
+    }
+    $('foundryNote').textContent = note;
+  }
+
+  var NUM_IDS = ['dw','dh','sx','sy','diam','edge','yield','annual','analog','layers','bumps','ovW','ovB','ovT','ovD','ovF','fx'];
+  NUM_IDS.forEach(function(id){
+    var el = $(id);
+    el.addEventListener('input', function(){
+      if (id === 'sx' && $('linkScribe').checked) $('sy').value = $('sx').value;
+      if (id === 'sy' && $('linkScribe').checked) $('sx').value = $('sy').value;
+      if (id === 'diam') syncSeg();
+      scheduleUpdate();
+    });
+    el.addEventListener('blur', scheduleUpdate);
+  });
+
+  ['node','volt','mm','hbm','quote','bumpOn','pad','thick','bsup','target','dicing','tsup'].forEach(function(id){
+    $(id).addEventListener('change', scheduleUpdate);
+  });
+
+  $('linkScribe').addEventListener('change', function(){
+    if (this.checked){ $('sy').value = $('sx').value; scheduleUpdate(); }
+  });
+
+  /* wafer size segmented control */
+  var ROWS = [{d:150,label:'6 寸'},{d:200,label:'8 寸'},{d:300,label:'12 寸'}];
+
+  function syncSeg(){
+    var D = num($('diam'), 200, 20, 450);
+    document.querySelectorAll('#segD button').forEach(function(b){
+      var d = b.dataset.d;
+      var on = (d === 'custom') ? ROWS.every(function(r){ return r.d !== D; }) : (parseFloat(d) === D);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('#segD button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var d = b.dataset.d;
+      if (d === 'custom'){ $('diam').focus(); $('diam').select(); return; }
+      $('diam').value = d;
+      syncSeg(); scheduleUpdate();
+    });
+  });
+
+  /* presets */
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      var p = c.dataset.preset.split(',');
+      $('dw').value = p[0]; $('dh').value = p[1]; $('sx').value = p[2]; $('sy').value = p[3];
+      scheduleUpdate();
+    });
+  });
+
+  /* foundry table click -> select */
+  $('ftbody').addEventListener('click', function(e){
+    var tr = e.target.closest ? e.target.closest('tr[data-fid]') : null;
+    if (!tr) return;
+    $('foundry').value = tr.getAttribute('data-fid');
+    scheduleUpdate();
+  });
+
+  /* theme */
+  $('btnTheme').addEventListener('click', function(){
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    this.textContent = dark ? '深色' : '浅色';
+    scheduleUpdate();
+  });
+
+  /* copy results */
+  $('btnCopy').addEventListener('click', function(){
+    var btn = this;
+    var c = compute(S.quote);
+    var lines = [];
+    lines.push('uIC 晶圆产出与成本');
+    lines.push('配置：' + (sizeKey(S.D) || S.D + 'mm') + ' 寸 · ' + NODEL[S.node] + ' · ' + S.volt + 'V · 模拟 ' + S.analog + '% · ESD MM' + S.mm + '/HBM' + S.hbm + ' · ' + S.layers + ' 层 · ' + (c ? c.f.name : '—') + ' · ' + S.quote);
+    lines.push('芯片 ' + S.w + '×' + S.h + ' μm，切割道 ' + S.sx + '/' + S.sy + ' μm，边缘排除 ' + S.edge + ' mm，良率 ' + S.yieldPct + '%');
+    lines.push('完整芯片 ' + fmt.format(diesNow().n) + ' · 良品 ' + fmt.format(Math.round(diesNow().n * S.yieldPct / 100)));
+    if (c){
+      lines.push('单片成本：晶圆 $' + nf(Math.round(c.wafer), 0) + ' + Bump $' + nf(Math.round(c.bump), 0) + ' + 减薄 $' + nf(Math.round(c.thin), 0) + ' + 划片 $' + nf(Math.round(c.dice), 0) + ' + 倒膜 $' + nf(Math.round(c.tape), 0) + ' = $' + nf(Math.round(c.total), 0) + ' /片');
+      lines.push('单颗成本：$' + nf(c.perDie, 4) + ' /颗（≈ ¥' + nf(c.perDie * S.fx, 3) + '）');
+      lines.push('年用量 ' + S.annual + ' 片：$' + nf(Math.round(c.total * S.annual), 0) + ' /年');
+    }
+    var txt = lines.join('\n');
+    var done = function(){ btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = '复制结果'; }, 1400); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+    } else { fallbackCopy(txt); done(); }
+  });
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* resize */
+  var rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt); rt = setTimeout(scheduleUpdate, 120);
+  });
+
+  // populate static option lists
+  $('bsup').innerHTML = BSUP.map(function(s){ return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+  $('bsup').value = S.bsup;
+  $('tsup').innerHTML = TSUP.map(function(s){ return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+  $('tsup').value = S.tsup;
+
+  /* init: URL params ?w=540&h=300&s=50&d=300&edge=3&y=95&node=90nm&volt=5&analog=80&mm=200&hbm=1000&layers=14&foundry=hh&quote=2027Q2&bumpOn=1&bumps=16&pad=50&thick=30&bsup=jcet&target=100&dicing=blade&tsup=jcet&annual=120&fx=7.2&theme=dark */
+  (function applyParams(){
+    var q = new URLSearchParams(location.search);
+    var map = { w:'dw', h:'dh', sx:'sx', sy:'sy', d:'diam', diam:'diam', edge:'edge', y:'yield', yield:'yield',
+                annual:'annual', node:'node', volt:'volt', analog:'analog', mm:'mm', hbm:'hbm', layers:'layers',
+                quote:'quote', foundry:'foundry', bumps:'bumps', pad:'pad', thick:'thick', bsup:'bsup',
+                target:'target', dicing:'dicing', tsup:'tsup', fx:'fx', ovW:'ovW', ovB:'ovB', ovT:'ovT', ovD:'ovD', ovF:'ovF' };
+    Object.keys(map).forEach(function(k){ if (q.has(k)) $(map[k]).value = q.get(k); });
+    if (q.has('foundry')) wantedFoundry = q.get('foundry');
+    if (q.has('s') && !q.has('sx')){ $('sx').value = q.get('s'); $('sy').value = q.get('s'); }
+    if (q.has('bumpOn')) $('bumpOn').checked = q.get('bumpOn') !== '0';
+    if (q.get('theme') === 'dark'){
+      document.documentElement.setAttribute('data-theme','dark');
+      $('btnTheme').textContent = '浅色';
+    }
+  })();
+
+  readAll();
+  syncSeg();
+  update();
+  window.__calc = { compute: compute, computeFor: computeFor, countDies: countDies, state: S };
+})();
+
+</script>
+<script>
+(function(){
+  var tabs = [].slice.call(document.querySelectorAll('#tabs button'));
+  var panels = [].slice.call(document.querySelectorAll('.tab'));
+  var current = 'param';
+
+  function redraw(){
+    clearTimeout(window.__mt);
+    window.__mt = setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 50);
+  }
+  function show(name, keepScroll){
+    current = name;
+    tabs.forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
+    panels.forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + name); });
+    if (!keepScroll) window.scrollTo(0, 0);
+    redraw();
+  }
+  tabs.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.tab); }); });
+  document.getElementById('sum').addEventListener('click', function(){ show('cost'); });
+
+  /* sticky summary mirrors the three key numbers */
+  var map = { vPerDie:'sumDie', vGood:'sumGood', vAnnual:'sumAnnual' };
+  function money(txt){
+    var m = (txt || '').match(/\$[\d,]+(?:\.\d+)?/);
+    return m ? m[0] : '—';
+  }
+  function sync(){
+    var dieSrc = document.getElementById('vPerDie').textContent;
+    document.getElementById('sumDie').textContent = money(dieSrc);
+    document.getElementById('sumGood').textContent = (document.getElementById('vGood').textContent || '—').trim();
+    document.getElementById('sumAnnual').textContent = money(document.getElementById('vAnnual').textContent);
+  }
+  var obs = new MutationObserver(sync);
+  Object.keys(map).forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) obs.observe(el, { childList:true, subtree:true, characterData:true });
+  });
+  sync();
+
+  /* scroll the summary bar's numbers from anywhere */
+  document.addEventListener('touchstart', function(){}, {passive:true});
+
+  /* deep link: ?tab=cost */
+  var q0 = new URLSearchParams(location.search).get('tab');
+  if (q0 && ['param','yield','cost'].indexOf(q0) >= 0){
+    tabs.forEach(function(b){ b.classList.toggle('on', b.dataset.tab === q0); });
+    panels.forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + q0); });
+    current = q0;
+  }
+
+  /* first paint: draw the hidden tabs at real width, then hide them again */
+  panels.forEach(function(p){ p.classList.add('on'); });
+  requestAnimationFrame(function(){
+    panels.forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + current); });
+    redraw();
+  });
+
+  /* iOS: blur after tapping so the keyboard does not stick */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (t && t.closest && t.closest('button,summary,.chip')) t.blur && t.blur();
+  }, true);
+})();
+</script>
+</body>
+</html>
